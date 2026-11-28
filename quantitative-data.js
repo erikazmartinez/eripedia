@@ -125,3 +125,51 @@ const quantitativeData={
     ]}
   ]
 };
+
+// Each count assigns a visible parent heading to consecutive terms in one lesson.
+// Keep the groups next to the course data so note and flashcard labels agree.
+const quantitativeTermGroups={
+  '1:0':[['RESEARCH BASICS',5]],
+  '1:1':[['STUDY PLAN: BACKGROUND AND DESIGN',2],['STUDY PLAN: PARTICIPANTS',2],['STUDY PLAN: DATA AND RESULTS',4],['STUDY PLAN: TOOLS AND ETHICS',2]],
+  '1:2':[['SCIENTIFIC APPROACH',3],['TYPES OF REASONING',2],['TYPES OF ANALYSIS',3]],
+  '1:3':[['HYPOTHESIS',1],['TYPES OF HYPOTHESES',2],['STUDY VARIABLES',2],['EXPLANATORY VARIABLES',3]],
+  '1:4':[['EXTRANEOUS VARIABLES',1],['TYPES OF EXTRANEOUS VARIABLES',4],['EVIDENCE TERMS',2]],
+  '2:0':[['RELATIONSHIP TERMS',1],['TYPES OF ASSOCIATION',2],['CAUSE AND EFFECT',1]],
+  '2:1':[['CAUSAL CONDITIONS',2],['CAUSAL EVIDENCE',3]],
+  '2:2':[['SIGNS OF ASSOCIATION',3],['EXPERIMENTAL CONTROLS',2],['STUDY APPROACHES',2]],
+  '2:3':[['PLOT ELEMENTS',2],['CORRELATION',1],['TYPES OF CORRELATION',2],['CORRELATION STRENGTH',1]],
+  '3:0':[['STUDY GROUPS AND UNITS',3],['SAMPLE QUALITY',2]],
+  '3:1':[['TYPES OF PROBABILITY SAMPLING',4],['SYSTEMATIC SAMPLING DETAIL',1]],
+  '3:2':[['SPECIAL SAMPLING METHODS',2],['TYPES OF DISTANCE SAMPLING',2]],
+  '3:3':[['TYPES OF STUDY ERROR',2],['NON-SAMPLING ISSUES',2],['SAMPLE SIZE',1]],
+  '3:4':[['INTERVIEW METHODS',3],['EXISTING DATA',1],['TYPES OF DATA',2]],
+  '4:0':[['QUALITATIVE APPROACH',1],['QUALITATIVE METHODOLOGIES',5]],
+  '4:1':[['GROUNDED THEORY STAGES',4],['REASONING',1]],
+  '4:2':[['QUALITATIVE SAMPLING GOAL',1],['TYPES OF QUALITATIVE SAMPLING',3]],
+  '4:3':[['DATA COLLECTION METHODS',2],['RESEARCH CONTEXT',2]],
+  '5:0':[['MEASUREMENT CRITERIA',3],['TYPES OF RELIABILITY',3]],
+  '5:1':[['TYPES OF VALIDITY',4],['TYPES OF CRITERION VALIDITY',2]],
+  '5:2':[['OPERATIONALIZATION',3],['RESPONSE CATEGORY RULES',2],['RESPONSE SCALE DIRECTIONS',2]],
+  '5:3':[['LEVELS OF MEASUREMENT',4]],
+  '5:4':[['COMBINED MEASURES',2],['TYPES OF RESPONSE SCALES',3]],
+  '6:0':[['STATISTICAL ANALYSIS',4],['STATISTICAL SOFTWARE',4]],
+  '6:1':[['MEASURES OF CENTRAL TENDENCY',3],['RELATED IDEAS',2]],
+  '6:2':[['SPREAD AND VARIABILITY',1],['MEASURES OF DISPERSION',5]],
+  '6:3':[['GRAPHICAL SUMMARIES',4],['FREQUENCY TERM',1]],
+  '6:4':[['PROBABILITY DISTRIBUTIONS',4],['INFERENCE AND RELATIONSHIPS',3]],
+  '7:0':[['MODEL AND SIMULATION',4],['COMPONENTS OF A SIMULATION MODEL',4]],
+  '7:1':[['MODEL PLANNING AND CHECKING',4],['SIMULATION VARIABLES AND LIMITS',4]],
+  '7:2':[['WHEN SIMULATION HELPS',4]],
+  '7:3':[['SIMULATION LIMITS',3]],
+  '8:0':[['TYPES OF COMPUTER SIMULATION',5]],
+  '8:1':[['LANGUAGES AND TOOLS',2],['EXAMPLES OF SIMULATION LANGUAGES',2],['SIMULATION SOFTWARE',2]],
+  '8:2':[['SIMULATOR PITFALLS',3],['SUPPORTING CONCEPTS',2]]
+};
+for(const module of quantitativeData.modules){
+  module.topics.forEach((topic,lesson)=>{
+    const groups=quantitativeTermGroups[`${module.id}:${lesson}`];
+    if(!groups||groups.reduce((total,[,count])=>total+count,0)!==topic.points.length)throw new Error(`Term groups do not match module ${module.id}, lesson ${lesson+1}`);
+    let index=0;
+    for(const [group,count] of groups)for(let n=0;n<count;n++)topic.points[index++][2]=group;
+  });
+}
