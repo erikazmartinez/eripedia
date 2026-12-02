@@ -280,9 +280,9 @@ body{font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;font-size:14px}
 .note-definition-list{display:grid;gap:0}
 .note-category{display:table;margin:18px 2px 8px;padding:5px 9px;border-left:3px solid #8dc3d8;border-radius:5px;background:#eaf5f8;color:#365d6e;font-family:"Trebuchet MS",Arial,sans-serif;font-size:11px;font-weight:900;letter-spacing:.1em;line-height:1.4;text-transform:uppercase}
 .note-category:first-child{margin-top:3px}
-.term-card-group{display:inline-block;align-self:flex-start;max-width:100%;padding:5px 9px;border-radius:7px;background:#fff0bd;color:#59466a;font-size:10px;font-weight:900;letter-spacing:.07em;line-height:1.4;text-align:left}
+.term-card-group{display:inline-block;align-self:flex-start;max-width:calc(100% + 9px);margin-left:-9px;padding:5px 9px;border-radius:7px;background:#fff0bd;color:#59466a;font-family:Georgia,serif;font-size:clamp(14px,1.6vw,17px);font-weight:700;letter-spacing:0;line-height:1.35;text-align:left}
 :root[data-theme=dark] .note-category{background:#30444c;color:#c3eaf5;border-left-color:#83b9d0}
-:root[data-theme=dark] .term-card-group{background:#4f4534;color:#ffe3a2}
+:root[data-theme=dark] .term-card-group{background:#ead48f;color:#3d3341}
 :root[data-theme=dark] .glossary-group{color:#f0b69c}
 .note-definition{display:grid;grid-template-columns:minmax(145px,31%) minmax(0,1fr);align-items:start;gap:15px;padding:14px 3px;border-bottom:1px solid var(--line)}
 .note-definition:first-child{padding-top:4px}
