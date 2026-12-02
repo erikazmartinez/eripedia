@@ -196,5 +196,5 @@ topic(8,3).points.push(
 );
 flashcards = courseData.modules.flatMap(module=>module.topics.flatMap(topic=>topic.points.flatMap(([term,definition])=>{
   const replacement=cardReplacements[term];
-  return (replacement||[[term,definition]]).map(([front,back])=>({module:module.id,term:front,definition:back}));
+  return (replacement||[[term,definition]]).map(([front,back])=>({module:module.id,term:front,definition:back,topic:topic.title}));
 })));

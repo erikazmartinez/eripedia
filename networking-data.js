@@ -417,20 +417,20 @@ const networkingData={
 };
 
 const networkingConversionCards=[
-  {module:3,term:'39',definition:'Convert binary 00100111 to decimal.',type:'conversion'},
-  {module:3,term:'75',definition:'Convert hexadecimal 4B to decimal.',type:'conversion'},
-  {module:3,term:'11',definition:'Convert hexadecimal B to decimal.',type:'conversion'},
-  {module:3,term:'14',definition:'Convert hexadecimal E to decimal.',type:'conversion'},
-  {module:3,term:'01100101',definition:'Convert decimal 101 to 8-bit binary.',type:'conversion'},
-  {module:3,term:'1110',definition:'Convert hexadecimal E to 4-bit binary.',type:'conversion'},
-  {module:3,term:'1001',definition:'Convert hexadecimal 9 to 4-bit binary.',type:'conversion'},
-  {module:3,term:'FF',definition:'Write the largest two-digit hexadecimal value.',type:'conversion'},
-  {module:3,term:'127',definition:'What is the largest unsigned value in 7 bits?',type:'conversion'},
-  {module:3,term:'256',definition:'How many distinct values can 8 bits represent?',type:'conversion'},
-  {module:3,term:'2A',definition:'Convert decimal 42 to hexadecimal.',type:'conversion'},
-  {module:3,term:'42',definition:'Convert hexadecimal 2A to decimal.',type:'conversion'},
-  {module:3,term:'A',definition:'Convert binary 1010 to one hexadecimal digit.',type:'conversion'},
-  {module:3,term:'1100',definition:'Convert hexadecimal C to 4-bit binary.',type:'conversion'},
-  {module:3,term:'1010',definition:'Convert decimal 10 to 4-bit binary.',type:'conversion'},
-  {module:3,term:'15',definition:'Convert binary 1111 to decimal.',type:'conversion'}
+  {module:3,term:'39',definition:'Convert binary 00100111 to decimal.',type:'conversion',category:'DECIMAL ANSWERS'},
+  {module:3,term:'75',definition:'Convert hexadecimal 4B to decimal.',type:'conversion',category:'DECIMAL ANSWERS'},
+  {module:3,term:'11',definition:'Convert hexadecimal B to decimal.',type:'conversion',category:'DECIMAL ANSWERS'},
+  {module:3,term:'14',definition:'Convert hexadecimal E to decimal.',type:'conversion',category:'DECIMAL ANSWERS'},
+  {module:3,term:'01100101',definition:'Convert decimal 101 to 8-bit binary.',type:'conversion',category:'BINARY ANSWERS'},
+  {module:3,term:'1110',definition:'Convert hexadecimal E to 4-bit binary.',type:'conversion',category:'BINARY ANSWERS'},
+  {module:3,term:'1001',definition:'Convert hexadecimal 9 to 4-bit binary.',type:'conversion',category:'BINARY ANSWERS'},
+  {module:3,term:'FF',definition:'Write the largest two-digit hexadecimal value.',type:'conversion',category:'HEXADECIMAL ANSWERS'},
+  {module:3,term:'127',definition:'What is the largest unsigned value in 7 bits?',type:'conversion',category:'DECIMAL ANSWERS'},
+  {module:3,term:'256',definition:'How many distinct values can 8 bits represent?',type:'conversion',category:'DECIMAL ANSWERS'},
+  {module:3,term:'2A',definition:'Convert decimal 42 to hexadecimal.',type:'conversion',category:'HEXADECIMAL ANSWERS'},
+  {module:3,term:'42',definition:'Convert hexadecimal 2A to decimal.',type:'conversion',category:'DECIMAL ANSWERS'},
+  {module:3,term:'A',definition:'Convert binary 1010 to one hexadecimal digit.',type:'conversion',category:'HEXADECIMAL ANSWERS'},
+  {module:3,term:'1100',definition:'Convert hexadecimal C to 4-bit binary.',type:'conversion',category:'BINARY ANSWERS'},
+  {module:3,term:'1010',definition:'Convert decimal 10 to 4-bit binary.',type:'conversion',category:'BINARY ANSWERS'},
+  {module:3,term:'15',definition:'Convert binary 1111 to decimal.',type:'conversion',category:'DECIMAL ANSWERS'}
 ];

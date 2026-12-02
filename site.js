@@ -25,7 +25,25 @@ let sidebarOpen=false;
 function persist(){try{localStorage.setItem(STORAGE,JSON.stringify(saved));return true}catch{return false}}
 if(migratedNetworkingCards)persist();
 function scoreRecord(id){const s=saved.scores[id];return typeof s==='number'?{best:s,last:s,attempts:1}:s||{best:null,last:null,attempts:0}}
-const cards=[...new Map(flashcards.map(c=>[`${c.module}:${c.term}`,c])).values()];
+function splitAbbreviationCard(card){
+  const category=card.category||card.topic,match=/^(.+?)\s+—\s+(.+)$/.exec(card.definition);
+  const bracketed=/^(.+?)\s+\(([A-Za-z0-9/.-]{2,11})\)(?:\s+(.+))?$/.exec(card.term);
+  const isAbbreviation=value=>/[A-Z].*[A-Z]|[A-Z].*\d|\d.*[A-Z]/.test(value);
+  let acronym,fullName,meaningTerm=card.term,meaningText=card.definition;
+  if(bracketed&&isAbbreviation(bracketed[2])){
+    acronym=bracketed[2];fullName=bracketed[1];meaningTerm=acronym+(bracketed[3]?` ${bracketed[3]}`:'');
+  }else if(/^[A-Z][A-Z0-9/.-]{1,11}$/.test(card.term)&&match){
+    acronym=card.term;fullName=match[1];meaningText=match[2].charAt(0).toUpperCase()+match[2].slice(1);
+  }else if(card.term==='PL/SQL'&&card.definition.includes(';')){
+    acronym=card.term;[fullName,meaningText]=card.definition.split(/;\s+/,2);meaningText=meaningText.charAt(0).toUpperCase()+meaningText.slice(1);
+  }
+  if(!acronym||!fullName)return [card];
+  const meaning={...card,term:meaningTerm,legacyTerm:meaningTerm===card.term?undefined:card.term,definition:meaningText,category};
+  const expansion={module:card.module,term:fullName,definition:`Full meaning of ${acronym}.`,category:`${category} · FULL NAMES`,topic:card.topic,family:'expansion'};
+  return [meaning,expansion];
+}
+const oopTopicByTerm=new Map(courseData.modules.flatMap(m=>m.topics.flatMap(t=>t.points.map(([term])=>[`${m.id}:${term}`,t.title]))));
+const cards=[...new Map(flashcards.flatMap(c=>splitAbbreviationCard({...c,topic:c.topic||oopTopicByTerm.get(`${c.module}:${c.term}`)})).map(c=>[`${c.module}:${c.term}`,c])).values()];
 const state={screen:'dashboard',course:'oop',module:1,lesson:0,deckModule:0,deckType:'terms',cardIndex:0,flipped:false,flashMode:'flip',orientation:'definition',flashFeedback:null,flashSession:null,flashResult:null,exam:null,result:null,highlightNotice:'',highlightMode:false,annotationOpen:false,manageCourseId:null};
 const courseAsterisk='<svg class="course-icon-svg" viewBox="0 0 40 40" focusable="false" aria-hidden="true"><path d="M20 5v30M5 20h30M9.4 9.4l21.2 21.2M30.6 9.4 9.4 30.6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const courseBloom='<svg class="course-icon-svg" viewBox="0 0 40 40" focusable="false" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="20" cy="10" rx="5" ry="8"/><ellipse cx="20" cy="30" rx="5" ry="8"/><ellipse cx="10" cy="20" rx="8" ry="5"/><ellipse cx="30" cy="20" rx="8" ry="5"/></g><circle cx="20" cy="20" r="4" fill="currentColor"/></svg>';
@@ -67,11 +85,21 @@ const courseManageButtons=c=>`<button type="button" class="course-manage-button"
 function showCourseEditor(id){const course=customCourse(id);if(!course)return;state.manageCourseId=id;document.getElementById('edit-course-name').value=course.name;document.getElementById('edit-course-dialog').showModal()}
 function showCourseDelete(id){const course=customCourse(id);if(!course)return;state.manageCourseId=id;document.getElementById('delete-course-name').textContent=course.name;document.getElementById('delete-course-dialog').showModal()}
 const networkingCards=[...new Map(networkingData.modules.flatMap(m=>m.topics.flatMap(t=>[
-  ...t.points.map(([term,definition])=>({module:m.id,term,definition})),
-  ...(t.model?.layers||[]).map(([number,name,job])=>({module:m.id,term:`OSI Layer ${number}: ${name}`,definition:job}))
+  ...t.points.flatMap(([term,definition,group])=>{
+    const category=group||t.title,match=/^(.+?)\s+—\s+(.+)$/.exec(definition);
+    const short=/^[A-Z][A-Z0-9/.-]{1,11}$/.test(term)?term:null;
+    const bracketed=/^(.+?)\s+\(([A-Za-z][A-Za-z0-9/.-]{1,11})\)$/.exec(term);
+    const prefixed=/^([A-Z][A-Z0-9/.-]{1,11})\s+(.+)$/.exec(term);
+    const acronym=short&&match?short:bracketed?.[2]||(prefixed&&match?prefixed[1]:null);
+    const fullName=bracketed?.[1]||(acronym&&match?match[1].replace(new RegExp(` ${prefixed?.[2]||''}$`,'i'),''):null);
+    const meaningText=match&&acronym?match[2].charAt(0).toUpperCase()+match[2].slice(1):definition;
+    const meaning={module:m.id,term:bracketed?acronym:term,legacyTerm:bracketed?term:undefined,definition:meaningText,category,topic:t.title};
+    return acronym&&fullName?[meaning,{module:m.id,term:fullName,definition:`Full meaning of ${acronym}.`,category:`${category} · FULL NAMES`,topic:t.title,family:'expansion'}]:[meaning];
+  }),
+  ...(t.model?.layers||[]).map(([number,name,job])=>({module:m.id,term:`OSI Layer ${number}: ${name}`,definition:job,category:'OSI LAYERS',topic:t.title}))
 ])).map(c=>[`${c.module}:${c.term}`,c])).values()];
-const quantitativeCards=[...new Map(quantitativeData.modules.flatMap(m=>m.topics.flatMap(t=>t.points.map(([term,definition,category])=>({module:m.id,term,definition,category})))).map(c=>[`${c.module}:${c.term}`,c])).values()];
-const informationCards=[...new Map(informationData.modules.flatMap(m=>m.topics.flatMap(t=>t.points.map(([term,definition,category])=>({module:m.id,term,definition,category})))).map(c=>[`${c.module}:${c.term}`,c])).values()];
+const quantitativeCards=[...new Map(quantitativeData.modules.flatMap(m=>m.topics.flatMap(t=>t.points.flatMap(([term,definition,category])=>splitAbbreviationCard({module:m.id,term,definition,category,topic:t.title})))).map(c=>[`${c.module}:${c.term}`,c])).values()];
+const informationCards=[...new Map(informationData.modules.flatMap(m=>m.topics.flatMap(t=>t.points.flatMap(([term,definition,category])=>splitAbbreviationCard({module:m.id,term,definition,category,topic:t.title})))).map(c=>[`${c.module}:${c.term}`,c])).values()];
 const legacyNetworkHighlightMap={
   '1:0':{0:[[0,1],1],1:[[2],0],2:[[3],0],3:[[4],0],4:[[5],0]},
   '1:1':{0:[[0],1],1:[[1],1],4:[[4,5],1]},'1:2':{4:[[4,5],1]},
@@ -123,7 +151,7 @@ const activeExamQuestions=()=>state.course==='networking'?networkingExamQuestion
 const moduleData=()=>activeCourse().modules.find(m=>m.id===state.module);
 const topicKey=(module,index,courseId=state.course)=>courseId==='oop'?`${module}-${courseData.modules.find(m=>m.id===module).topics[index].reviewKey??index}`:`${courseId}-${module}-${index}`;
 const titleCase=value=>String(value).split(' ').map((word,index)=>index>0&&['and','or','the','in','of','to','with','for','vs.'].includes(word.toLowerCase())?word.toLowerCase():word.charAt(0).toUpperCase()+word.slice(1)).join(' ');
-const cardKey=c=>state.course==='networking'?`networking:${c.type==='conversion'?'conversion:':''}${c.module}:${c.type==='conversion'?c.definition:c.term}`:state.course==='quantitative'||state.course==='information'?`${state.course}:${c.module}:${c.term}`:`${c.module}:${c.term}`;
+const cardKey=c=>state.course==='networking'?`networking:${c.type==='conversion'?'conversion:':''}${c.module}:${c.type==='conversion'?c.definition:c.legacyTerm||c.term}`:state.course==='quantitative'||state.course==='information'?`${state.course}:${c.module}:${c.legacyTerm||c.term}`:`${c.module}:${c.legacyTerm||c.term}`;
 const moduleCards=id=>activeCards().filter(c=>!id||c.module===id);
 const lessonCount=(courseId=state.course)=>courseFor(courseId).modules.reduce((n,m)=>n+m.topics.length,0);
 const reviewedCount=(courseId=state.course)=>courseFor(courseId).modules.reduce((n,m)=>n+m.topics.filter((_,i)=>saved.reviewed.includes(topicKey(m.id,i,courseId))).length,0);
@@ -252,7 +280,26 @@ function openFlashRecord(id){const record=saved.flashRecords.find(r=>r.id===id);
 function retryFlash(mistakesOnly){const record=state.flashResult;if(!record)return;state.course=record.course;state.deckType=record.deckType;state.deckModule=record.deckModule;state.flashMode=record.mode==='mixed'?'type':record.mode;state.orientation=record.orientation==='term'?'term':'definition';startFlashSession(mistakesOnly?record.missed.map(item=>item.key):null,record.shuffled);state.screen='flash-study';render();window.scrollTo(0,0)}
 function flashHistory(){const history=flashRecordsForDeck().slice(0,5);return history.length?`<section class="flash-history"><h2>PAST ATTEMPTS</h2><div>${history.map(r=>`<button type="button" data-open-flash-record="${esc(r.id)}"><span>${new Date(r.at).toLocaleDateString()} · ${esc(r.mode==='mixed'?'Mixed practice':r.mode==='choice'?'Multiple choice':r.mode==='type'?(r.deckType==='conversion'?'Type the answer':'Type the term'):'Flip')}</span><strong>${r.correct}/${r.total}</strong><span>Review →</span></button>`).join('')}</div></section>`:''}
 function flashProgressHistory(){const history=saved.flashRecords.filter(r=>r.course===state.course).slice(0,10);return `<section class="flash-history"><h2>FLASHCARD ATTEMPTS</h2>${history.length?`<div>${history.map(r=>`<button type="button" data-open-flash-record="${esc(r.id)}"><span>${new Date(r.at).toLocaleDateString()} · ${r.deckType==='conversion'?'Conversions':r.deckModule?`Module ${r.deckModule}`:'All modules'} · ${esc(r.mode==='mixed'?'Mixed practice':r.mode==='choice'?'Multiple choice':r.mode==='type'?'Typing':'Flip')}</span><strong>${r.correct}/${r.total}</strong><span>Review →</span></button>`).join('')}</div>`:'<p class="subtle-note">Finished flashcard rounds will appear here.</p>'}</section>`}
-function mcChoices(card){const others=baseFlashCards().filter(c=>c.term!==card.term&&c.term!==undefined&&(state.deckType==='conversion'||c.module===card.module));const unique=[...new Map(others.map(c=>[c.term,c])).values()];const offset=(state.cardIndex*7+card.module*3)%Math.max(1,unique.length);const distractors=[...unique.slice(offset),...unique.slice(0,offset)].slice(0,3);const options=[card,...distractors];const shift=(state.cardIndex+card.module)%options.length;return [...options.slice(shift),...options.slice(0,shift)]}
+function mcChoices(card){
+  const deck=card.family==='expansion'?activeCards():baseFlashCards();
+  const others=deck.filter(c=>c.term!==card.term&&c.term!==undefined&&(state.deckType==='conversion'||card.family==='expansion'||c.module===card.module));
+  const unique=[...new Map(others.map(c=>[c.term,c])).values()];
+  const sameCategory=unique.filter(c=>card.category&&c.category===card.category);
+  const categoryRoot=card.category?.split(' ')[0];
+  const sameCategoryFamily=unique.filter(c=>categoryRoot?.length>4&&c.topic===card.topic&&c.family===card.family&&c.category?.split(' ')[0]===categoryRoot);
+  const sameFamily=unique.filter(c=>card.family&&c.family===card.family);
+  const expandedAcronym=card.family==='expansion'?card.definition.match(/^Full meaning of (.+)\.$/)?.[1]:null;
+  const sameTopic=unique.filter(c=>card.topic&&c.topic===card.topic&&c.term!==expandedAcronym&&(c.family===card.family||card.family==='expansion'&&sameFamily.length<3));
+  const rotate=pool=>{const offset=(state.cardIndex*7+card.module*3)%Math.max(1,pool.length);return [...pool.slice(offset),...pool.slice(0,offset)]};
+  const words=value=>new Set((String(value).toLowerCase().match(/[a-z]{4,}/g)||[]).map(word=>word.endsWith('s')&&word.length>4?word.slice(0,-1):word));
+  const targetWords=words(`${card.term} ${card.definition}`);
+  const relevance=c=>[...words(`${c.term} ${c.definition}`)].filter(word=>targetWords.has(word)&&!['that','with','from','this','when','used','value','data','after','such','each','then'].includes(word)).length;
+  const topicChoices=rotate(sameTopic).sort((a,b)=>relevance(b)-relevance(a));
+  const related=card.family==='expansion'?[...rotate(sameCategory),...rotate(sameFamily),...topicChoices]:[...rotate(sameCategory),...rotate(sameCategoryFamily),...topicChoices];
+  const distractors=[...new Map([...related,...rotate(unique)].map(c=>[c.term,c])).values()].slice(0,3);
+  const options=[card,...distractors],shift=(state.cardIndex+card.module)%options.length;
+  return [...options.slice(shift),...options.slice(0,shift)]
+}
 function flashStudy(){
   const deck=flashCards(),card=currentCard(),known=state.deckType==='conversion'?conversionMastered():masteredCount(state.deckModule),front=state.orientation==='definition'?card.definition:card.term,back=state.orientation==='definition'?card.term:card.definition,number=state.cardIndex+1,answered=Object.keys(state.flashSession?.answers||{}).length,grade=state.flashSession?.answers[cardKey(card)],last=number===deck.length||answered===deck.length;
   const previous=`<button class="button ghost" data-card-step="-1" ${number===1?'disabled':''}>← Previous</button>`;
