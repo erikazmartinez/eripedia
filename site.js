@@ -216,7 +216,11 @@ function moduleSummaryGroups(module){
   const add=(category,entry)=>{if(!groups.has(category))groups.set(category,[]);groups.get(category).push(entry)};
   for(const topic of module.topics){
     for(const [term,definition,category] of topic.points){
-      const expansion=expansions.find(card=>card.topic===topic.title&&((acronym)=>term===acronym||term.startsWith(`${acronym} `)||term.includes(`(${acronym})`))(card.definition.match(/^Full meaning of (.+)\.$/)?.[1]));
+      const expansion=expansions.find(card=>{
+        if(card.topic!==topic.title)return false;
+        const acronym=card.definition.match(/^Full meaning of (.+)\.$/)?.[1];
+        return acronym&&(term===acronym||term.startsWith(`${acronym} `)||term.includes(`(${acronym})`));
+      });
       const meaning=expansion?cards.find(card=>card.family!=='expansion'&&card.topic===topic.title&&(card.legacyTerm===term||card.term===term)):null;
       add(category||topic.title,{term:meaning?.term||term,fullName:expansion?.term||'',definition:meaning?.definition||definition});
     }
